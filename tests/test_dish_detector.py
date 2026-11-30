@@ -86,3 +86,36 @@ def test_at_most_six_in_reading_order():
     assert len(boxes) == MAX_DISHES
     ys = [b.y for b in boxes]
     assert ys == sorted(ys)  # 위 줄부터
+
+
+def test_one_big_dish_with_small_pieces_is_single():
+    """가장 큰 자리가 25% 이상이고 둘째보다 6배 이상 크면 음식 하나 사진 (#47)"""
+    rows = [
+        (0.5, 0.5, 0.55, 0.55, 0.3, 0.0, 0.0),  # 큰 그릇 (30%)
+        (0.1, 0.1, 0.15, 0.15, 0.4, 0.0, 0.0),  # 옆에 걸친 작은 자리 (2%)
+    ]
+
+    boxes = detector(rows).detect(SQUARE)
+
+    assert len(boxes) == 1
+    assert boxes[0].width == pytest.approx(0.55, abs=1e-4)
+
+
+def test_photo_filled_by_one_dish_is_single_without_box():
+    """상 전체로 버리던 60% 넘는 자리도 하나 판단에는 쓴다. 자리는 사진 전체라 주지 않는다"""
+    rows = [
+        (0.5, 0.5, 0.9, 0.9, 0.3, 0.0, 0.0),  # 사진을 채운 그릇 (81%)
+        (0.1, 0.9, 0.15, 0.15, 0.4, 0.0, 0.0),  # 그릇 밖 작은 자리
+        (0.9, 0.1, 0.15, 0.15, 0.4, 0.0, 0.0),
+    ]
+
+    assert detector(rows).detect(SQUARE) == []
+
+
+def test_similar_sized_dishes_stay_separate():
+    rows = [
+        (0.3, 0.5, 0.4, 0.7, 0.3, 0.0, 0.0),  # 28%
+        (0.75, 0.5, 0.3, 0.3, 0.3, 0.0, 0.0),  # 9% → 3배뿐이라 한상
+    ]
+
+    assert len(detector(rows).detect(SQUARE)) == 2

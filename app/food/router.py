@@ -75,6 +75,9 @@ def analyze(
         return FoodCandidatesResponse(candidates=whole, items=[Item(box=box, candidates=whole)])
 
     items = [Item(box=box, candidates=predictor.predict_image(crop(photo, box))) for box in boxes]
+    # 잘라 낸 자리마다 이름이 다 같으면 한 음식을 여러 조각으로 잡은 것이라 하나로 본다
+    if len({item.candidates[0].name for item in items if item.candidates}) == 1:
+        return FoodCandidatesResponse(candidates=whole, items=[Item(box=None, candidates=whole)])
     return FoodCandidatesResponse(candidates=whole, items=items)
 
 
