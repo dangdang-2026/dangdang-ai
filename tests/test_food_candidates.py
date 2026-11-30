@@ -133,6 +133,15 @@ def test_table_photo_returns_item_per_dish(client):
     assert [item["candidates"][0]["name"] for item in body["items"]] == ["김치찌개", "미역국"]
 
 
+def test_same_name_in_every_dish_is_one_item(client):
+    """한 음식을 여러 조각으로 잡은 경우: 잘라 낸 자리 이름이 다 같으면 하나로 (#47)"""
+    use_detector([LEFT, RIGHT])
+
+    body = post(client, jpeg_bytes()).json()  # 온통 주황이라 두 조각 다 김치찌개
+
+    assert body["items"] == [{"box": None, "candidates": body["candidates"]}]
+
+
 def test_one_dish_keeps_box_and_uses_whole_photo_candidates(client):
     use_detector([LEFT])
 

@@ -19,6 +19,10 @@ MIN_AREA = 0.01  # 사진의 1%보다 작은 자리는 버림 (양념 종지, �
 MAX_AREA = 0.6  # 사진의 60%보다 큰 자리는 상 전체라서 버림
 SAME_DISH_IOU = 0.3  # 두 자리가 이만큼 겹치면 같은 그릇
 INSIDE_RATIO = 0.8  # 작은 자리가 큰 자리 안에 80% 넘게 들어가면 그릇 안의 일부
+# 가장 큰 자리가 사진의 25% 이상이고 두 번째보다 6배 이상 크면 음식 하나 사진으로 본다
+# (my-food 음식 하나 171장, 한상 63장으로 정함. 한상을 하나로 보는 사진이 0장인 선)
+SINGLE_MIN_AREA = 0.25
+SINGLE_RATIO = 6.0
 
 
 class Box(BaseModel):
@@ -55,21 +59,40 @@ class DishDetector:
         other = scores[0][:, self.positive :].max(axis=1)
         corners = _to_corners(boxes[0] * side, width, height)  # 정사각형 비율 → 원래 사진 픽셀
         area = (corners[:, 2] - corners[:, 0]) * (corners[:, 3] - corners[:, 1]) / (width * height)
-        keep = (food >= MIN_SCORE) & (food > other) & (area > MIN_AREA) & (area < MAX_AREA)
-        corners, food = corners[keep], food[keep]
+        found = (food >= MIN_SCORE) & (food > other) & (area > MIN_AREA)
 
+        # 음식 하나 사진인지는 상 전체 크기 자리까지 넣고 본다 (큰 자리 하나가 사진을 채우는지)
+        single = _single_dish(corners[found], food[found], area[found])
+        if single is not None:
+            i = int(np.flatnonzero(found)[single])
+            return [] if area[i] >= MAX_AREA else [_to_box(corners[i], width, height)]
+
+        keep = found & (area < MAX_AREA)
+        corners, food = corners[keep], food[keep]
         picked = _remove_overlaps(corners, food)[:MAX_DISHES]
         # 위 줄부터, 같은 줄은 왼쪽부터 (화면에 번호를 붙일 때 읽는 순서)
         picked.sort(key=lambda i: (round(corners[i, 1] / height * 4), corners[i, 0]))
-        return [
-            Box(
-                x=round(float(corners[i, 0] / width), 4),
-                y=round(float(corners[i, 1] / height), 4),
-                width=round(float((corners[i, 2] - corners[i, 0]) / width), 4),
-                height=round(float((corners[i, 3] - corners[i, 1]) / height), 4),
-            )
-            for i in picked
-        ]
+        return [_to_box(corners[i], width, height) for i in picked]
+
+
+def _to_box(corner: np.ndarray, width: int, height: int) -> Box:
+    return Box(
+        x=round(float(corner[0] / width), 4),
+        y=round(float(corner[1] / height), 4),
+        width=round(float((corner[2] - corner[0]) / width), 4),
+        height=round(float((corner[3] - corner[1]) / height), 4),
+    )
+
+
+def _single_dish(corners: np.ndarray, scores: np.ndarray, area: np.ndarray) -> int | None:
+    """음식 하나 사진이면 그 자리 번호(corners 기준), 아니면 None"""
+    picked = sorted(_remove_overlaps(corners, scores), key=lambda i: -area[i])
+    if len(picked) < 2:
+        return None  # 자리가 0~1개면 원래 흐름도 사진 전체로 본다
+    first, second = area[picked[0]], area[picked[1]]
+    if first >= SINGLE_MIN_AREA and first >= SINGLE_RATIO * second:
+        return picked[0]
+    return None
 
 
 def _to_corners(boxes: np.ndarray, width: int, height: int) -> np.ndarray:
