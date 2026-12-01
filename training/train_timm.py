@@ -23,6 +23,10 @@ def main() -> None:
     parser.add_argument("--backbone-lr", type=float, default=1e-4)  # 앞부분 전체
     args = parser.parse_args()
 
+    # 맥에서 DataLoader 워커가 "Shared memory manager connection has timed out" 으로
+    # 죽는 걸 막는다(시스템이 바쁠 때 잘 터짐). 파일 기반 공유로 바꾸면 안정적이다.
+    torch.multiprocessing.set_sharing_strategy("file_system")
+
     device = "mps" if torch.backends.mps.is_available() else "cpu"
     train_tf, eval_tf = build_transforms()
     train_set = datasets.ImageFolder(args.data / "train", transform=train_tf)
