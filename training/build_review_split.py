@@ -47,11 +47,15 @@ def main() -> None:
 
     labels = {nfc(x) for x in json.loads(args.labels.read_text("utf-8"))}
     ledger_file = args.review / "_검수완료.txt"
-    ledger = {
-        nfc(ln.strip())
-        for ln in ledger_file.read_text("utf-8").splitlines()
-        if ln.strip() and not ln.startswith("#")
-    } if ledger_file.exists() else set()
+    ledger = (
+        {
+            nfc(ln.strip())
+            for ln in ledger_file.read_text("utf-8").splitlines()
+            if ln.strip() and not ln.startswith("#")
+        }
+        if ledger_file.exists()
+        else set()
+    )
 
     # 1) 베이스(kfood150) 그대로 심링크
     base_n = Counter()
@@ -76,7 +80,7 @@ def main() -> None:
             added[name] += 1
 
     print(f"베이스: train {base_n['train']} / val {base_n['val']} (심링크)")
-    print(f"실사 얹음: {sum(added.values())}개, {len(added)}종 (150종 밖 폴더 {skipped_etc}개 제외)")
+    print(f"실사 얹음: {sum(added.values())}개 {len(added)}종 (150종 밖 {skipped_etc}개 제외)")
     for name, c in added.most_common(15):
         print(f"  +{c:4d}  {name}")
     print(f"→ {args.dst}")

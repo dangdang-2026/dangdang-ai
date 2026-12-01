@@ -61,11 +61,15 @@ def main() -> None:
     out_root = args.out or args.dir
 
     ledger_file = args.dir / "_검수완료.txt"
-    ledger = {
-        nfc(ln.strip())
-        for ln in ledger_file.read_text("utf-8").splitlines()
-        if ln.strip() and not ln.startswith("#")
-    } if ledger_file.exists() else set()
+    ledger = (
+        {
+            nfc(ln.strip())
+            for ln in ledger_file.read_text("utf-8").splitlines()
+            if ln.strip() and not ln.startswith("#")
+        }
+        if ledger_file.exists()
+        else set()
+    )
 
     predictor = FoodPredictor(args.model, args.labels)
     crops = to_review(args.dir, ledger)

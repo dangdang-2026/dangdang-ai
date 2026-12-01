@@ -11,7 +11,8 @@ autosort_trays.py 가 뿌린 1차 분류를 사람이 Finder 에서 고치는 �
 먼저 미리보기(기본), 확인되면 --apply 로 실제 이동.
 
     uv run python -m training.apply_review_renames --dir ~/04_Dev/dangdang/aihub-food/review-hecto
-    uv run python -m training.apply_review_renames --dir ~/04_Dev/dangdang/aihub-food/review-hecto --apply
+    uv run python -m training.apply_review_renames \
+      --dir ~/04_Dev/dangdang/aihub-food/review-hecto --apply
 """
 
 import argparse
@@ -76,7 +77,9 @@ def main() -> None:
             to_counts[target_label] += 1
 
     if not moves:
-        print("옮길 파일이 없어요. (음식명으로 바뀐 파일이 안 보임 — 아직 IMG_ 그대로거나 이미 제자리)")
+        print(
+            "옮길 파일이 없어요. (음식명으로 바뀐 파일이 안 보임: 아직 IMG_ 그대로거나 이미 제자리)"
+        )
         return
 
     print(f"{'옮김' if args.apply else '[미리보기] 옮길'} 파일 {len(moves)}개:")
