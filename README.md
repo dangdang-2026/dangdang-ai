@@ -32,7 +32,7 @@
 
 ## 🏗️ 구조
 
-<img src="docs/architecture.png" width="100%" alt="당당 서비스 아키텍처 — Spring 백엔드가 내부 토큰으로 FastAPI AI 서버를 부르고, AI 서버는 food.onnx(ConvNeXt-nano 155종)와 OpenAI API를 써요" />
+<img src="docs/ai-flow.png" width="100%" alt="당당 AI 서버 흐름도 — Frontend → Spring Boot가 내부 토큰(/internal/*)으로 FastAPI AI 서버 호출, AI 서버는 food.onnx(ConvNeXt-nano 155종)와 OpenAI API로 응답하고 판독만 함" />
 
 | 원칙 | 어떻게 |
 |---|---|
