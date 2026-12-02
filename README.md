@@ -32,13 +32,7 @@
 
 ## 🏗️ 구조
 
-```mermaid
-flowchart LR
-    FE["Frontend (PWA)"] --> BE["Spring Boot<br/>dangdang-be"]
-    BE -->|"X-Internal-Token<br/>/internal/*"| AI["FastAPI<br/>dangdang-ai"]
-    AI --> M[("food.onnx<br/>ConvNeXt-nano · 155종")]
-    AI -->|챗봇 · 메모 · 글 확인| LLM["OpenAI API"]
-```
+<img src="docs/architecture.png" width="100%" alt="당당 서비스 아키텍처 — Spring 백엔드가 내부 토큰으로 FastAPI AI 서버를 부르고, AI 서버는 food.onnx(ConvNeXt-nano 155종)와 OpenAI API를 써요" />
 
 | 원칙 | 어떻게 |
 |---|---|
@@ -135,14 +129,24 @@ uv run python -m evals.run_post_check  # 글 확인
 
 ## 🛠️ Tech Stack
 
-| 분류 | 사용 기술 |
-|---|---|
-| Language · Server | Python 3.11 · FastAPI · Uvicorn · pydantic-settings |
-| 사진 추론 | ONNX Runtime · Pillow · NumPy |
-| 글 AI | OpenAI Python SDK |
-| 학습 (서버 이미지 제외) | PyTorch · torchvision · timm · ONNX |
-| 검사 | pytest · Ruff · `evals/` |
-| Build · Infra | uv · Docker · Docker Hub · GitHub Actions |
+<div align="center">
+
+**Language · Server**<br/>
+<img src="https://skillicons.dev/icons?i=py,fastapi&theme=light" height="40" alt="Python, FastAPI" /><br/>
+<sub>Python 3.11 · FastAPI · Uvicorn · pydantic-settings</sub>
+
+**사진 추론 · 학습**<br/>
+<img src="https://skillicons.dev/icons?i=pytorch&theme=light" height="40" alt="PyTorch" /><br/>
+<sub>ONNX Runtime · Pillow · NumPy · PyTorch · torchvision · timm</sub>
+
+**글 AI**<br/>
+<sub>OpenAI Python SDK</sub>
+
+**Build · Infra · 검사**<br/>
+<img src="https://skillicons.dev/icons?i=docker,githubactions&theme=light" height="40" alt="Docker, GitHub Actions" /><br/>
+<sub>uv · Docker · Docker Hub · GitHub Actions · pytest · Ruff · `evals/`</sub>
+
+</div>
 
 <br/>
 
