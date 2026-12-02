@@ -19,7 +19,7 @@
 
 | 영역 | 이렇게 도와요 |
 |---|---|
-| 📸 **음식 사진** | 한식 150종을 배운 모델이<br/>음식 이름 후보 3개와 확신도를 돌려줘요. |
+| 📸 **음식 사진** | 한식 155종을 배운 모델이<br/>음식 이름 후보 3개와 확신도를 돌려줘요. |
 | 💬 **당당이 챗봇** | 질문을 읽고 무엇을 보여 줄지 골라요.<br/>숫자 계산은 Spring이 해요. |
 | 📝 **진료 메모 정리** | 메모를 다음 진료 · 검사 · 약 · 기타로 나누고<br/>칸마다 근거 문장을 그대로 붙여요. |
 | 🛡️ **글 올리기 전 확인** | 약 용량 · 위급한 몸 상태 · 마음 위기<br/>문장을 찾아 알려 줘요. |
@@ -32,13 +32,7 @@
 
 ## 🏗️ 구조
 
-```mermaid
-flowchart LR
-    FE["Frontend (PWA)"] --> BE["Spring Boot<br/>dangdang-be"]
-    BE -->|"X-Internal-Token<br/>/internal/*"| AI["FastAPI<br/>dangdang-ai"]
-    AI --> M[("food.onnx<br/>ConvNeXt-nano · 150종")]
-    AI -->|챗봇 · 메모 · 글 확인| LLM["OpenAI API"]
-```
+<img src="docs/ai-flow.png" width="100%" alt="당당 AI 서버 흐름도 — Frontend → Spring Boot가 내부 토큰(/internal/*)으로 FastAPI AI 서버 호출, AI 서버는 food.onnx(ConvNeXt-nano 155종)와 OpenAI API로 응답하고 판독만 함" />
 
 | 원칙 | 어떻게 |
 |---|---|
@@ -88,15 +82,21 @@ flowchart LR
 
 ## 📸 음식 사진 모델
 
-| 항목 | 지금 (2026-11-14~) |
+| 항목 | 지금 (2026-12-02~) |
 |---|---|
-| 모델 | [`convnext_nano.in12k_ft_in1k`](https://huggingface.co/timm/convnext_nano.in12k_ft_in1k) (Hugging Face · Apache-2.0)를 150종으로 다시 학습 |
-| 학습 데이터 | AI Hub 「한국 이미지(음식)」 150종 × 300장 |
-| val Top-1 / Top-3 | **82.2% / 93.8%** |
-| 실제 사진 156장 | **75.2% / 91.2%** (내 사진 57장 + 위키미디어 CC 99장) |
+| 모델 | [`convnext_nano.in12k_ft_in1k`](https://huggingface.co/timm/convnext_nano.in12k_ft_in1k) (Hugging Face · Apache-2.0)를 155종으로 다시 학습 |
+| 학습 데이터 | AI Hub 「한국 이미지(음식)」 150종 × 300장에<br/>검수한 실제 사진으로 5종(흰쌀밥 · 돈가스 · 고로케 · 수프 · 감자무스)을 더함 |
+| val Top-1 | **82.1%** (AI Hub 검증셋) |
+| 실제 사진 (라벨 안 138장) | Top-1 **73.9%** · Top-3 **93.5%** |
+| 흰쌀밥 교정 | 따로 빼 둔 흰쌀밥 사진 **0/30 → 27/30** |
 | 서버용 파일 · 속도 | ONNX 60MB · CPU에서 사진 1장 약 0.1초 |
 
-**어떻게 좋아졌나** — 같은 실제 사진 156장으로 시험
+> [!IMPORTANT]
+> 155종에서 실제 사진 Top-1은 150종보다 조금 내려가고(76.8% → 73.9%) Top-3는 올라갔어요(89.9% → 93.5%).
+> 당당은 후보 3개를 보여 주고 사용자가 고르는 방식이라 Top-3를 먼저 봤고, 150종에 없던 흰쌀밥이
+> 잡곡밥으로 틀리던 문제가 임신성 당뇨 앱에서 중요해 이 모델을 채택했어요.
+
+**모델을 고른 과정** — 아래는 실제 사진 156장으로 잰 값이에요. 2026-11-14 이후 실제 사진 테스트셋을 138장으로 새로 꾸려서, 위 155종 숫자와 바로 비교되지는 않아요.
 
 | 날짜 | 바꾼 것 | Top-1 / Top-3 |
 |---|---|---|
@@ -129,14 +129,24 @@ uv run python -m evals.run_post_check  # 글 확인
 
 ## 🛠️ Tech Stack
 
-| 분류 | 사용 기술 |
-|---|---|
-| Language · Server | Python 3.11 · FastAPI · Uvicorn · pydantic-settings |
-| 사진 추론 | ONNX Runtime · Pillow · NumPy |
-| 글 AI | OpenAI Python SDK |
-| 학습 (서버 이미지 제외) | PyTorch · torchvision · timm · ONNX |
-| 검사 | pytest · Ruff · `evals/` |
-| Build · Infra | uv · Docker · Docker Hub · GitHub Actions |
+<div align="center">
+
+**Language · Server**<br/>
+<img src="https://skillicons.dev/icons?i=py,fastapi&theme=light" height="40" alt="Python, FastAPI" /><br/>
+<sub>Python 3.11 · FastAPI · Uvicorn · pydantic-settings</sub>
+
+**사진 추론 · 학습**<br/>
+<img src="https://skillicons.dev/icons?i=pytorch&theme=light" height="40" alt="PyTorch" /><br/>
+<sub>ONNX Runtime · Pillow · NumPy · PyTorch · torchvision · timm</sub>
+
+**글 AI**<br/>
+<sub>OpenAI Python SDK</sub>
+
+**Build · Infra · 검사**<br/>
+<img src="https://skillicons.dev/icons?i=docker,githubactions&theme=light" height="40" alt="Docker, GitHub Actions" /><br/>
+<sub>uv · Docker · Docker Hub · GitHub Actions · pytest · Ruff · `evals/`</sub>
+
+</div>
 
 <br/>
 
