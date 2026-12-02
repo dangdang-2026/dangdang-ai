@@ -132,19 +132,19 @@ uv run python -m evals.run_post_check  # 글 확인
 <div align="center">
 
 **Language · Server**<br/>
-<img src="https://skillicons.dev/icons?i=py,fastapi&theme=light" height="40" alt="Python, FastAPI" /><br/>
-<sub>Python 3.11 · FastAPI · Uvicorn · pydantic-settings</sub>
+<img src="https://img.shields.io/badge/Python_3.11-3776AB?style=for-the-badge&logo=python&logoColor=white" height="28" alt="Python 3.11" /> <img src="https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white" height="28" alt="FastAPI" /> <img src="https://img.shields.io/badge/Pydantic-E92063?style=for-the-badge&logo=pydantic&logoColor=white" height="28" alt="Pydantic" /><br/>
+<sub>Uvicorn · pydantic-settings</sub>
 
 **사진 추론 · 학습**<br/>
-<img src="https://skillicons.dev/icons?i=pytorch&theme=light" height="40" alt="PyTorch" /><br/>
-<sub>ONNX Runtime · Pillow · NumPy · PyTorch · torchvision · timm</sub>
+<img src="https://img.shields.io/badge/PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white" height="28" alt="PyTorch" /> <img src="https://img.shields.io/badge/ONNX_Runtime-005CED?style=for-the-badge&logo=onnx&logoColor=white" height="28" alt="ONNX Runtime" /> <img src="https://img.shields.io/badge/NumPy-013243?style=for-the-badge&logo=numpy&logoColor=white" height="28" alt="NumPy" /><br/>
+<sub>Pillow · torchvision · timm</sub>
 
 **글 AI**<br/>
-<sub>OpenAI Python SDK</sub>
+<img src="https://img.shields.io/badge/OpenAI-412991?style=for-the-badge&logo=openai&logoColor=white" height="28" alt="OpenAI" />
 
 **Build · Infra · 검사**<br/>
-<img src="https://skillicons.dev/icons?i=docker,githubactions&theme=light" height="40" alt="Docker, GitHub Actions" /><br/>
-<sub>uv · Docker · Docker Hub · GitHub Actions · pytest · Ruff · `evals/`</sub>
+<img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" height="28" alt="Docker" /> <img src="https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white" height="28" alt="GitHub Actions" /> <img src="https://img.shields.io/badge/pytest-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white" height="28" alt="pytest" /> <img src="https://img.shields.io/badge/Ruff-D7FF64?style=for-the-badge&logo=ruff&logoColor=black" height="28" alt="Ruff" /><br/>
+<sub>uv · Docker Hub · `evals/`</sub>
 
 </div>
 
