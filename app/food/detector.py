@@ -2,7 +2,7 @@
 
 그릇 찾기 모델은 OWL-ViT(글로 찾을 것을 알려 주는 검출 모델)를 「음식이 담긴 그릇」 같은 말로
 고정해서 ONNX 로 내보낸 것이다 (training/export_dish_detector.py). 음식 이름은 여기서 정하지 않고,
-찾은 자리를 잘라 기존 150종 분류 모델(predictor.py)에 맡긴다.
+찾은 자리를 잘라 기존 155종 분류 모델(predictor.py)에 맡긴다.
 """
 
 import json

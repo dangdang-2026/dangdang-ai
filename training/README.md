@@ -35,7 +35,7 @@ uv run --group train python -m training.train_timm \
 uv run --group train python training/export_onnx.py \
   --photos ~/04_Dev/dangdang/aihub-food/split5/val
 
-# 4) 내 사진으로 시험 (폴더 이름 = 정답, 150종 밖은 기타_○○)
+# 4) 내 사진으로 시험 (폴더 이름 = 정답, 155종 밖은 기타_○○)
 uv run python -m training.evaluate_my_photos --photos ~/04_Dev/dangdang/my-food/test
 ```
 
@@ -43,7 +43,7 @@ uv run python -m training.evaluate_my_photos --photos ~/04_Dev/dangdang/my-food/
 
 ## 한상 사진: 그릇 찾기 모델
 
-한상 사진에서 그릇 자리를 먼저 찾고, 자리마다 잘라서 위의 150종 모델로 이름 후보를 낸다. 그릇 찾기는 학습하지 않고 OWL-ViT(`google/owlvit-base-patch32`, Apache-2.0)를 「음식이 담긴 그릇」 같은 말로 고정해서 쓴다. 빈 그릇, 컵, 병, 사람 점수가 더 높은 자리는 버린다.
+한상 사진에서 그릇 자리를 먼저 찾고, 자리마다 잘라서 위의 155종 모델로 이름 후보를 낸다. 그릇 찾기는 학습하지 않고 OWL-ViT(`google/owlvit-base-patch32`, Apache-2.0)를 「음식이 담긴 그릇」 같은 말로 고정해서 쓴다. 빈 그릇, 컵, 병, 사람 점수가 더 높은 자리는 버린다.
 
 ```bash
 # models/dish.onnx (int8, 약 150MB) · models/dish.json (깃 제외)
@@ -64,6 +64,7 @@ uv run --group train python -m training.export_dish_detector
 | 2026-11-10 | AI Hub 150종 (종당 300장) | 150 | 38250 / 6750 | 5 | 56.7% | 76.3% | 맥 mps, 앞부분 얼림, lr 1e-3, 내 사진+위키미디어 156장 시험 Top-1 49.6% · Top-3 69.6%, 확신도 기준 0.3 |
 | 2026-11-11 | AI Hub 150종 (종당 300장) | 150 | 38250 / 6750 | 5 | 73.9% | 89.4% | 맥 mps, 11/10 모델에서 이어서, 앞부분 끝 3묶음 풀기(앞 1e-4 · 뒤 3e-4), cosine, epoch당 약 800초, 같은 156장 시험 Top-1 68.0% · Top-3 84.0%, 확신도 기준 0.5 (채택 — 서버 모델 교체) |
 | 2026-11-14 | AI Hub 150종 (종당 300장) | 150 | 38250 / 6750 | 3 | 82.2% | 93.8% | 맥 mps, `timm/convnext_nano.in12k_ft_in1k`(Hugging Face, ImageNet-12k, Apache-2.0), 앞부분 전체 1e-4 · 판단 층 1e-3, cosine, epoch당 약 4,200초, 같은 156장 시험 Top-1 75.2% · Top-3 91.2%, 확신도 기준 0.7, 모델 60MB · CPU 1장 118ms (채택 — 서버 모델 교체) |
+| 2026-12-02 | AI Hub 150종 + 검수한 실사진 5종 (흰쌀밥·돈가스·고로케·수프·감자무스) | 155 | — | 3 | 82.1% | — | 맥 mps, 150종 base에 실사진으로 5종 추가(`add_new_classes.py`), DataLoader 데드락 피하려고 num_workers 2 · persistent_workers, 실사진 라벨 안 138장 Top-1 73.9% · Top-3 93.5%, 흰쌀밥 0/30→27/30, 후보 3개 방식이라 Top-3 우선, 2026-12-02 운영 서버 모델 교체 (채택) |
 
 ## 데이터 출처
 
