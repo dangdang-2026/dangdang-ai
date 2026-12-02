@@ -7,7 +7,7 @@ from app.core.config import settings
 from app.food.predictor import Candidate, FoodPredictor, NotAnImageError
 
 PHOTO_SUFFIXES = {".jpg", ".jpeg", ".png", ".bmp"}
-OTHER_PREFIX = "기타_"  # 150종 밖 음식 폴더
+OTHER_PREFIX = "기타_"  # 라벨에 없는 음식 폴더
 THRESHOLDS = [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
 
 Result = tuple[str, list[Candidate]]  # (정답 폴더 이름, 후보 3개)
@@ -53,7 +53,7 @@ def report_confusions(known: list[Result]) -> None:
 
 
 def report_thresholds(known: list[Result], others: list[Result]) -> None:
-    print("기준값 | 150종 통과 | 통과 중 Top-3 정답 | 기타 통과")
+    print("기준값 | 라벨 통과 | 통과 중 Top-3 정답 | 기타 통과")
     for threshold in THRESHOLDS:
         passed = [(t, c) for t, c in known if c[0].confidence >= threshold]
         correct = sum(truth in [c.name for c in candidates] for truth, candidates in passed)
@@ -79,7 +79,7 @@ def main() -> None:
     if typos:
         print(f"⚠️ 목록에 없는 폴더 이름(점수에서 뺌): {sorted(typos)}")
 
-    print(f"150종 안 {len(known)}장 / 기타 {len(others)}장")
+    print(f"라벨 안 {len(known)}장 / 기타 {len(others)}장")
     report_accuracy(known)
     report_confusions(known)
     report_thresholds(known, others)
